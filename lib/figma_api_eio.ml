@@ -161,9 +161,14 @@ let api_base = "https://api.figma.com/v1"
 let default_timeout = 30.0  (* seconds *)
 let max_body_size = 100 * 1024 * 1024  (* 100MB - Figma files can be very large *)
 
-let is_dns_failure exn =
+let is_connection_failure exn =
   let msg = Printexc.to_string exn |> String.lowercase_ascii in
-  string_contains msg "resolve" || string_contains msg "dns"
+  string_contains msg "resolve"
+  || string_contains msg "dns"
+  || string_contains msg "tls"
+  || string_contains msg "connection refused"
+  || string_contains msg "connection reset"
+  || string_contains msg "broken pipe"
 
 let is_html_response body =
   let trimmed = String.trim body in
@@ -685,7 +690,7 @@ let http_get ~sw ~net ~clock ~client ~headers ?(timeout=default_timeout) ?(max_r
       else
         (status, resp_headers, body_str)
   | Error `Timeout -> raise Request_timeout
-  | Error (`Exn exn) when is_dns_failure exn ->
+  | Error (`Exn exn) when is_connection_failure exn ->
       let status, body_str = https_get_raw ~sw ~net ~client ~headers:headers_list url in
       (status, Cohttp.Header.init (), body_str)
   | Error (`Exn exn) -> raise exn
@@ -719,7 +724,7 @@ let http_post ~sw ~net ~clock ~client ~headers ?(timeout=default_timeout) ?(max_
       let resp_headers = Cohttp.Response.headers resp in
       (status, resp_headers, resp_str)
   | Error `Timeout -> raise Request_timeout
-  | Error (`Exn exn) when is_dns_failure exn ->
+  | Error (`Exn exn) when is_connection_failure exn ->
       let status, body_str = https_post_raw ~sw ~net ~client ~headers:headers_list url body_str in
       (status, Cohttp.Header.init (), body_str)
   | Error (`Exn exn) -> raise exn
