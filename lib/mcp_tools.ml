@@ -1790,11 +1790,10 @@ let handle_get_node args : (Yojson.Safe.t, string) result =
   | (Some file_key, Some node_id, Some token) ->
       (match Figma_effects.Perform.get_nodes ~token ~file_key ~node_ids:[node_id] ?depth ?geometry ?plugin_data ?version () with
        | Ok json ->
-           let nodes = member "nodes" json in
-           let node_data = match nodes with
+           let node_data = match member "nodes" json with
              | Some (`Assoc nodes_map) ->
-                 (match List.assoc_opt node_id nodes_map with
-                  | Some n -> member "document" n
+                 (match find_node_entry nodes_map ~node_id with
+                  | Some (_key, n) -> member "document" n
                   | None -> None)
              | _ -> None
            in
@@ -2330,11 +2329,13 @@ let handle_select_nodes args : (Yojson.Safe.t, string) result =
        | Error err -> Error (Printf.sprintf "Figma API error: %s" err)
        | Ok nodes_json ->
            let open Yojson.Safe.Util in
-           let nodes = nodes_json |> member "nodes" in
-           let node_entry = nodes |> member node_id in
-           (match node_entry with
-            | `Null -> Error (Printf.sprintf "Node %s not found in file %s" node_id file_key)
-            | _ ->
+           let nodes_map = match nodes_json |> member "nodes" with
+             | `Assoc map -> map
+             | _ -> []
+           in
+           (match find_node_entry nodes_map ~node_id with
+            | None -> Error (Printf.sprintf "Node %s not found in file %s" node_id file_key)
+            | Some (_key, node_entry) ->
                 let node_data = node_entry |> member "document" in
                 (match node_data with
                  | `Null -> Error (Printf.sprintf "Document not found for node %s" node_id)
@@ -2581,11 +2582,13 @@ let handle_get_node_chunk args : (Yojson.Safe.t, string) result =
          | Error err -> Error (Printf.sprintf "Figma API error: %s" err)
          | Ok nodes_json ->
              let open Yojson.Safe.Util in
-             let nodes = nodes_json |> member "nodes" in
-             let node_entry = nodes |> member node_id in
-             (match node_entry with
-              | `Null -> Error (Printf.sprintf "Node %s not found in file %s" node_id file_key)
-              | _ ->
+             let nodes_map = match nodes_json |> member "nodes" with
+               | `Assoc map -> map
+               | _ -> []
+             in
+             (match find_node_entry nodes_map ~node_id with
+              | None -> Error (Printf.sprintf "Node %s not found in file %s" node_id file_key)
+              | Some (_key, node_entry) ->
                   let node_data = node_entry |> member "document" in
                   (match node_data with
                    | `Null -> Error (Printf.sprintf "Document not found for node %s" node_id)
@@ -3301,8 +3304,8 @@ let handle_verify_visual args : (Yojson.Safe.t, string) result =
                        | Ok nodes_json ->
                            match member "nodes" nodes_json with
                            | Some (`Assoc nodes_map) ->
-                               (match List.assoc_opt node_id nodes_map with
-                                | Some node_data ->
+                               (match find_node_entry nodes_map ~node_id with
+                                | Some (_key, node_data) ->
                                     (match member "document" node_data with
                                      | Some doc_json ->
                                          let parsed = Figma_parser.parse_node doc_json in
@@ -4841,9 +4844,9 @@ let handle_query args : (Yojson.Safe.t, string) result =
            let doc_json = match node_id with
              | Some nid ->
                  (match member "nodes" json with
-                  | Some (`Assoc nodes) ->
-                      (match List.assoc_opt nid nodes with
-                       | Some node -> member "document" node
+                  | Some (`Assoc nodes_map) ->
+                      (match find_node_entry nodes_map ~node_id:nid with
+                       | Some (_key, node) -> member "document" node
                        | None -> None)
                   | _ -> None)
              | None -> Figma_api.extract_document json
