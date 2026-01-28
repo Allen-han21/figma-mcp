@@ -1,6 +1,6 @@
 # Figma MCP Server
 
-[![Version](https://img.shields.io/badge/version-0.3.5-blue.svg)](https://github.com/jeong-sik/figma-mcp)
+[![Version](https://img.shields.io/badge/version-0.3.9-blue.svg)](https://github.com/jeong-sik/figma-mcp)
 [![OCaml](https://img.shields.io/badge/OCaml-5.x-orange.svg)](https://ocaml.org/)
 [![MCP](https://img.shields.io/badge/MCP-2025--11--25-blue.svg)](https://spec.modelcontextprotocol.io/)
 [![Status](https://img.shields.io/badge/status-Personal%20Project-lightgrey.svg)]()
@@ -47,7 +47,7 @@ Capabilities: tools ✅ · resources ✅ · prompts ✅
 
 | Capability | 상태 | 설명 |
 |------------|------|------|
-| **tools** | ✅ 지원 | 55개 도구 (`tools/list` 참고) |
+| **tools** | ✅ 지원 | 51개 도구 (`tools/list` 참고) |
 | **resources** | ✅ 지원 | `figma://docs/*` 가이드 |
 | **prompts** | ✅ 지원 | Fidelity 리뷰 프롬프트 |
 
@@ -61,10 +61,10 @@ figma://docs/usage     # 정확도 우선 호출 패턴
 
 ```bash
 # 리스트 조회
-echo '{"jsonrpc":"2.0","id":4,"method":"prompts/list","params":{}}' | ./start-figma-mcp.sh
+echo '{"jsonrpc":"2.0","id":4,"method":"prompts/list","params":{}}' | ./start-figma-mcp-stdio.sh
 
 # 단일 프롬프트 조회 (text 포함)
-echo '{"jsonrpc":"2.0","id":5,"method":"prompts/get","params":{"name":"figma_fidelity_review"}}' | ./start-figma-mcp.sh
+echo '{"jsonrpc":"2.0","id":5,"method":"prompts/get","params":{"name":"figma_fidelity_review"}}' | ./start-figma-mcp-stdio.sh
 ```
 
 ## Recipes
@@ -76,11 +76,11 @@ echo '{"jsonrpc":"2.0","id":5,"method":"prompts/get","params":{"name":"figma_fid
 
 ## 도구 개요 (2026-01-27 기준)
 
-- 코드상 `tools/list`에 등록된 도구는 55개입니다. (실제 값은 `tools/list` 결과를 기준으로 보세요.)
+- 코드상 `tools/list`에 등록된 도구는 51개입니다. (실제 값은 `tools/list` 결과를 기준으로 보세요.)
 - 전체 목록 확인:
 
 ```bash
-echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' | ./start-figma-mcp.sh
+echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' | ./start-figma-mcp-stdio.sh
 ```
 
 자주 쓰는 도구:
@@ -322,10 +322,10 @@ PlanTasks 응답 추가 필드:
 
 ```bash
 # initialize
-echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' | ./start-figma-mcp.sh
+echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' | ./start-figma-mcp-stdio.sh
 
 # tools/list
-echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' | ./start-figma-mcp.sh
+echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' | ./start-figma-mcp-stdio.sh
 ```
 
 ## 의존성
